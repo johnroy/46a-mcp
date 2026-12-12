@@ -4,11 +4,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { listConnections,
        callTools,
        inject,
+       browserExtension,
 } from './wsConnect.js'
 import { callServerTools } from './serverTools.js'
 import { getEntries, getInstructions, } from './entries.js';
 
-const fns = { listConnections, callTools, inject, callServerTools, };
+const fns = { listConnections, callTools, inject, browserExtension, callServerTools, };
 const entries = getEntries(fns);
 
 // transport-agnostic: no transport is imported or connected here
@@ -22,9 +23,10 @@ export const createServer = (sessionToken) => {
         listConnections: (opts) => listConnections(opts, sessionToken),
         callTools: (toolCalls) => callTools(toolCalls, sessionToken),
         inject: (injectCall) => inject(injectCall, sessionToken),
+        browserExtension: (extensionCall) => browserExtension(extensionCall, sessionToken),
         callServerTools: (serverCall) => callServerTools(serverCall, sessionToken),
     }
-    getEntries(boundFns).forEach(entry => server.registerTool(...entry))
+    getEntries(boundFns).forEach(entry => entry.length && server.registerTool(...entry))
 
     return server
 }

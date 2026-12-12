@@ -48,3 +48,19 @@ export async function inject(injectCall, sessionToken) {
     if (body.status !== 'success') throw new Error(body.message)
     return body.data
 }
+
+export async function browserExtension(extensionCall, sessionToken) {
+    const token = sessionToken || await getToken()
+
+    const res = await fetch(`${process.env.REMOTE_URL}/v1/wsconnect/extension`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(extensionCall),
+    })
+    const body = await res.json()
+    if (body.status !== 'success') throw new Error(body.message)
+    return body.data
+}
